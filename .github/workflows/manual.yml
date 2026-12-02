@@ -17,10 +17,11 @@ jobs:
     strategy:
       # one runner failing should not cancel the others' bottles
       fail-fast: false
-      # Sequoia, Tahoe, Golden Gate (macOS 27 is the xcode-27 image) and Linux.
+      # Oldest and newest supported macOS: the Sequoia bottle also pours on
+      # Tahoe and later, and xcode-27 (macOS 27) catches new-toolchain breakage.
       # No Intel: Homebrew core no longer bottles Intel macOS dependencies.
       matrix:
-        os: [ubuntu-24.04, macos-15, macos-26, xcode-27]
+        os: [ubuntu-24.04, macos-15, xcode-27]
     runs-on: ${{ matrix.os }}
 
     steps:
