@@ -54,34 +54,6 @@ class M3dc1 < Formula
   # try if a future PETSc breaks the build.
   PETSC_VERSION_DEFINE = "325".freeze
 
-  def scorec_cmake_args(complex:)
-    petsc = Formula[complex ? "dgarnier/plasma/petsc-complex-m3dc1" : "dgarnier/plasma/petsc-m3dc1"]
-    cflags = "-O2 -fPIC -DPETSCMASTER -DPETSC_VERSION=#{PETSC_VERSION_DEFINE}"
-    pumi = formula_opt_prefix("dgarnier/plasma/pumi")
-    zoltan_lib = formula_opt_lib("dgarnier/plasma/zoltan")
-    metis_lib = formula_opt_lib("metis")
-    [
-      "-DCMAKE_C_COMPILER=mpicc",
-      "-DCMAKE_CXX_COMPILER=mpicxx",
-      "-DCMAKE_Fortran_COMPILER=mpif90",
-      "-DCMAKE_C_FLAGS=#{cflags}",
-      # m3dc1_scorec sets no C++ standard; the macos-14 runner's clang defaults
-      # to a pre-C++11 mode that rejects m3dc1_scorec's nested templates
-      # (`> >`). Pin C++11 to match how pumi (SCOREC 2.2.x) is built.
-      "-DCMAKE_CXX_FLAGS=#{cflags} -std=c++11",
-      "-DCMAKE_Fortran_FLAGS=-fPIC -fallow-argument-mismatch",
-      "-DSCOREC_INCLUDE_DIR=#{pumi}/include",
-      "-DSCOREC_LIB_DIR=#{pumi}/lib",
-      "-DZOLTAN_LIBRARY=#{zoltan_lib}/libzoltan.a",
-      "-DMETIS_LIBRARY=#{metis_lib/shared_library("libmetis")}",
-      "-DPETSC_INCLUDE_DIR=#{petsc.opt_include}",
-      "-DPETSC_LIB_DIR=#{petsc.opt_lib}",
-      "-DENABLE_COMPLEX=#{complex ? "ON" : "OFF"}",
-      "-DENABLE_TESTING=OFF",
-      "-DENABLE_ZOLTAN=ON",
-    ]
-  end
-
   def install
     # Ancient cmake_minimum_required in m3dc1_scorec.
     ENV["CMAKE_POLICY_VERSION_MINIMUM"] = "3.5"
@@ -111,8 +83,35 @@ class M3dc1 < Formula
     # layout upstream's SCOREC_DIR has.
     [false, true].each do |complex|
       dir = complex ? "scorec-build-complex" : "scorec-build"
+      petsc = Formula[complex ? "dgarnier/plasma/petsc-complex-m3dc1" : "dgarnier/plasma/petsc-m3dc1"]
+      cflags = "-O2 -fPIC -DPETSCMASTER -DPETSC_VERSION=#{PETSC_VERSION_DEFINE}"
+      pumi = formula_opt_prefix("dgarnier/plasma/pumi")
+      zoltan_lib = formula_opt_lib("dgarnier/plasma/zoltan")
+      metis_lib = formula_opt_lib("metis")
+      metis_library = metis_lib/shared_library("libmetis")
+      enable_complex = complex ? "ON" : "OFF"
+      scorec_args = [
+        "-DCMAKE_C_COMPILER=mpicc",
+        "-DCMAKE_CXX_COMPILER=mpicxx",
+        "-DCMAKE_Fortran_COMPILER=mpif90",
+        "-DCMAKE_C_FLAGS=#{cflags}",
+        # m3dc1_scorec sets no C++ standard; the macos-14 runner's clang defaults
+        # to a pre-C++11 mode that rejects m3dc1_scorec's nested templates
+        # (`> >`). Pin C++11 to match how pumi (SCOREC 2.2.x) is built.
+        "-DCMAKE_CXX_FLAGS=#{cflags} -std=c++11",
+        "-DCMAKE_Fortran_FLAGS=-fPIC -fallow-argument-mismatch",
+        "-DSCOREC_INCLUDE_DIR=#{pumi}/include",
+        "-DSCOREC_LIB_DIR=#{pumi}/lib",
+        "-DZOLTAN_LIBRARY=#{zoltan_lib}/libzoltan.a",
+        "-DMETIS_LIBRARY=#{metis_library}",
+        "-DPETSC_INCLUDE_DIR=#{petsc.opt_include}",
+        "-DPETSC_LIB_DIR=#{petsc.opt_lib}",
+        "-DENABLE_COMPLEX=#{enable_complex}",
+        "-DENABLE_TESTING=OFF",
+        "-DENABLE_ZOLTAN=ON",
+      ]
       system "cmake", "-S", "m3dc1_scorec", "-B", dir,
-             *scorec_cmake_args(complex:),
+             *scorec_args,
              "-DCMAKE_INSTALL_PREFIX=#{buildpath}/scorec",
              "-DCMAKE_BUILD_TYPE=Release"
       system "cmake", "--build", dir
@@ -120,40 +119,6 @@ class M3dc1 < Formula
     end
 
     # Machine file for the unstructured/ make system (see e.g. mit_gcc.mk).
-    write_brew_mk
-
-    # The unstructured/ makefile has no Fortran module dependency tracking;
-    # parallel builds race on .mod files. Pass a block: Stdenv#deparallelize
-    # (used because of `env :std`) declares its block parameter non-nilable, so
-    # the bare call Superenv accepts raises a TypeError under Sorbet's runtime
-    # checks.
-    ENV.deparallelize do
-      cd "unstructured" do
-        # The same variant set as upstream's `make all`, minus the OpenMP and
-        # particle-in-cell builds. brew.mk switches PETSc (and the m3dc1_scorec
-        # library) on COM, exactly as upstream's machine files do.
-        system "make", "ARCH=brew", "OPT=1"                                 # 2D real
-        system "make", "ARCH=brew", "OPT=1", "COM=1"                        # 2D complex
-        system "make", "ARCH=brew", "OPT=1", "3D=1", "MAX_PTS=60"           # 3D real
-        system "make", "ARCH=brew", "OPT=1", "3D=1", "MAX_PTS=125", "ST=1"  # 3D stellarator
-        system "make", "ARCH=brew", "a2cc"
-      end
-    end
-
-    cd "unstructured" do
-      bin.install "_brew-opt-25/m3dc1_2d"
-      bin.install "_brew-complex-opt-25/m3dc1_2d_complex"
-      bin.install "_brew-3d-opt-60/m3dc1_3d"
-      bin.install "_brew-3d-st-opt-125/m3dc1_3d_st"
-      bin.install "_brew/a2cc"
-      bin.install Dir["sbin/*.sh"]
-
-      pkgshare.install "templates", "tutorials", "idl", "regtest",
-                       "device_data", "release_version"
-    end
-  end
-
-  def write_brew_mk
     pumi = formula_opt_prefix("dgarnier/plasma/pumi")
     zoltan = formula_opt_prefix("dgarnier/plasma/zoltan")
     netcdf = formula_opt_prefix("dgarnier/plasma/netcdf-mpi")
@@ -186,8 +151,9 @@ class M3dc1 < Formula
       # gfortran's runtime does not live under <prefix>/lib.
       rpath_libdirs << (formula_opt_prefix("gcc")/"lib/gcc/current").to_s
       # PETSc switches with COM, so its rpath has to be a make reference.
+      rpath_flags = rpath_libdirs.map { |d| "-Wl,-rpath,#{d}" }.join(" ")
       rpaths = "-Wl,-rpath,$(PETSC_PREFIX)/lib " \
-               "#{rpath_libdirs.map { |d| "-Wl,-rpath,#{d}" }.join(" ")}"
+               "#{rpath_flags}"
     end
 
     netcdf_rpaths = if OS.linux?
@@ -196,6 +162,8 @@ class M3dc1 < Formula
       ""
     end
 
+    blas_libs = OS.linux? ? "-L#{openblas}/lib -lopenblas" : "-framework Accelerate"
+    cxx_stdlib = OS.mac? ? "-lc++" : "-lstdc++"
     (buildpath/"unstructured/brew.mk").write <<~MK
       FOPTS = -c -fdefault-real-8 -fdefault-double-8 -fallow-argument-mismatch \\
               -cpp -DPETSC_VERSION=#{PETSC_VERSION_DEFINE} -DUSEBLAS -ffree-line-length-0 $(OPTS)
@@ -248,8 +216,8 @@ class M3dc1 < Formula
         -L#{zoltan}/lib -lzoltan \\
         -L#{metis}/lib -lmetis \\
         -L#{gsl}/lib -lgsl -lgslcblas \\
-        #{OS.linux? ? "-L#{openblas}/lib -lopenblas" : "-framework Accelerate"} \\
-        #{OS.mac? ? "-lc++" : "-lstdc++"}
+        #{blas_libs} \\
+        #{cxx_stdlib}
 
       RPATH_FLAGS = #{rpaths}
 
@@ -282,6 +250,36 @@ class M3dc1 < Formula
       %.o: %.f90
       	$(F90) $(F90OPTS) $(INCLUDE) $< -o $@
     MK
+
+    # The unstructured/ makefile has no Fortran module dependency tracking;
+    # parallel builds race on .mod files. Pass a block: Stdenv#deparallelize
+    # (used because of `env :std`) declares its block parameter non-nilable, so
+    # the bare call Superenv accepts raises a TypeError under Sorbet's runtime
+    # checks.
+    ENV.deparallelize do
+      cd "unstructured" do
+        # The same variant set as upstream's `make all`, minus the OpenMP and
+        # particle-in-cell builds. brew.mk switches PETSc (and the m3dc1_scorec
+        # library) on COM, exactly as upstream's machine files do.
+        system "make", "ARCH=brew", "OPT=1"                                 # 2D real
+        system "make", "ARCH=brew", "OPT=1", "COM=1"                        # 2D complex
+        system "make", "ARCH=brew", "OPT=1", "3D=1", "MAX_PTS=60"           # 3D real
+        system "make", "ARCH=brew", "OPT=1", "3D=1", "MAX_PTS=125", "ST=1"  # 3D stellarator
+        system "make", "ARCH=brew", "a2cc"
+      end
+    end
+
+    cd "unstructured" do
+      bin.install "_brew-opt-25/m3dc1_2d"
+      bin.install "_brew-complex-opt-25/m3dc1_2d_complex"
+      bin.install "_brew-3d-opt-60/m3dc1_3d"
+      bin.install "_brew-3d-st-opt-125/m3dc1_3d_st"
+      bin.install "_brew/a2cc"
+      bin.install Dir["sbin/*.sh"]
+
+      pkgshare.install "templates", "tutorials", "idl", "regtest",
+                       "device_data", "release_version"
+    end
   end
 
   def caveats

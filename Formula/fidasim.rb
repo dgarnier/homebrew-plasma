@@ -115,6 +115,7 @@ class Fidasim < Formula
       script.chmod 0755
     end
 
+    script_files = PYTHON_SCRIPTS.map { |s| "\"scripts/#{s}\"" }.join(",\n  ")
     (buildpath/"lib/python/pyproject.toml").write <<~TOML
       [build-system]
       requires = ["setuptools>=64"]
@@ -130,7 +131,7 @@ class Fidasim < Formula
       [tool.setuptools]
       packages = ["fidasim", "efit", "vmec"]
       script-files = [
-        #{PYTHON_SCRIPTS.map { |s| "\"scripts/#{s}\"" }.join(",\n  ")}
+        #{script_files}
       ]
     TOML
 
@@ -169,11 +170,11 @@ class Fidasim < Formula
     EOS
   end
 
-  def post_install
-    (var/"fidasim").mkpath
+  post_install_steps do
+    mkdir_p "fidasim", base: :var
     # Expose the (user-generated) tables at $FIDASIM_DIR/tables, where the
     # python tools expect them: opt_prefix/tables -> var/fidasim
-    prefix.install_symlink var/"fidasim" => "tables"
+    symlink "fidasim", "tables", source_base: :var, target_base: :prefix, overwrite: true
   end
 
   def caveats

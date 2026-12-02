@@ -47,6 +47,9 @@ class Mumps < Formula
     # Based on Make.inc/Makefile.debian.PAR, with PT-Scotch enabled and
     # ParMETIS deliberately absent (serial METIS + PORD + Scotch/PT-Scotch
     # cover the orderings M3D-C1 needs).
+    libext_shared = OS.mac? ? ".dylib" : ".so"
+    soname = OS.mac? ? "-install_name" : "-soname"
+    shared_opt = OS.mac? ? "-dynamiclib" : "-shared"
     (buildpath/"Makefile.inc").write <<~INC
       # Begin orderings
       ISCOTCH   = -I#{scotch.opt_include}
@@ -70,9 +73,9 @@ class Mumps < Formula
       ###############################################################################
 
       PLAT    =
-      LIBEXT_SHARED = #{OS.mac? ? ".dylib" : ".so"}
-      SONAME  = #{OS.mac? ? "-install_name" : "-soname"}
-      SHARED_OPT = #{OS.mac? ? "-dynamiclib" : "-shared"}
+      LIBEXT_SHARED = #{libext_shared}
+      SONAME  = #{soname}
+      SHARED_OPT = #{shared_opt}
       FPIC_OPT = -fPIC
       RPATH_OPT = -Wl,-rpath,#{lib}
       LIBEXT  = .a
