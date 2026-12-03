@@ -77,11 +77,12 @@ passes, so it cannot be overridden. Needs fixing upstream in open-mpi.
 
 - Commit subject for a new formula must be exactly `<formula> (new formula)` — the
   bottle workflow parses it. Other changes use `<formula>: <description>`.
-- Open a PR, let `brew test-bot` run on all four platforms, then label it `pr-pull`
-  so CI builds and commits the bottles.
-- The matrix has **no `fail-fast: false`**, so one Linux failure cancels the three
-  macOS legs. A "failed" macOS job may just be a cancellation — check before
-  diagnosing.
+- Open a PR, let `brew test-bot` run on all three runners (`ubuntu-24.04`,
+  `macos-15`, `xcode-27`), then label it `pr-pull` so CI builds and commits the
+  bottles. The Sequoia bottle also pours on Tahoe; there are no Intel bottles.
+- The matrix sets `fail-fast: false`, so one failing runner does not cancel the
+  others. macOS runner capacity is tight: a job stuck "waiting for a runner" until
+  it is cancelled is a capacity problem, not a formula failure — re-run that job.
 - Pushing a fix does not always trigger a new run. If checks look stale, close and
   reopen the PR.
 

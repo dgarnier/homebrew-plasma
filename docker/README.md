@@ -31,7 +31,9 @@ checks that catch an unreachable `homepage`), and builds a bottle.
 
 The base image is `ghcr.io/homebrew/ubuntu24.04`, matching the `ubuntu-24.04`
 leg of [`.github/workflows/tests.yml`](../.github/workflows/tests.yml), and the
-environment mirrors that workflow (notably `HOMEBREW_NO_SANDBOX_LINUX=1`).
+environment mirrors that workflow. Docker has no Landlock, so Homebrew warns
+"Sandbox unavailable" and builds unsandboxed; that warning is expected.
+(`HOMEBREW_NO_SANDBOX_LINUX` is deprecated and makes current test-bot fail.)
 
 Common dependencies (`gcc`, `open-mpi`, `metis`, `scalapack`, `openblas`,
 `scotch`, `hdf5-mpi`, `fftw`, `gsl`) are baked into an image layer, so iterating

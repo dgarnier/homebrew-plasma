@@ -96,10 +96,10 @@ Common Linux-only failures and their fixes:
 
 - New formula: commit subject **exactly** `<formula> (new formula)` — the bottle
   workflow parses it. Otherwise `<formula>: <description>`.
-- Open a PR, wait for all four platforms, then label `pr-pull` to build bottles.
+- Open a PR, wait for all three runners, then label `pr-pull` to build bottles.
 - **Poll the run you just triggered.** Do not announce "CI is running" and walk away.
-- The matrix has no `fail-fast: false`, so one Linux failure cancels the macOS legs —
-  a red macOS job may only be a cancellation. Confirm before diagnosing it.
+- The matrix sets `fail-fast: false`, so each runner's result stands alone. A macOS
+  job cancelled while waiting for a runner is a capacity problem; re-run it.
 - If a push does not seem to trigger a run, close and reopen the PR.
 
 ## Diagnosing a failed CI run

@@ -22,6 +22,11 @@ build_args=()
 docker build --platform "${PLATFORM}" -t "${IMAGE}" \
   "${build_args[@]}" "${TAP_DIR}/docker"
 
-exec docker run --rm -it --platform "${PLATFORM}" \
+# -t only from a terminal: CI, agents and `| tee` have no TTY, and docker
+# refuses -it without one.
+run_args=(--rm -i)
+[[ -t 0 && -t 1 ]] && run_args+=(-t)
+
+exec docker run "${run_args[@]}" --platform "${PLATFORM}" \
   -v "${TAP_DIR}:/tap:ro" \
   "${IMAGE}" "$@"
