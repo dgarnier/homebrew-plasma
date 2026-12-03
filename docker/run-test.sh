@@ -46,9 +46,12 @@ do
   # Mirrors `brew test-bot --only-formulae` in CI: build from source, run the
   # test block, and audit (including the --online checks that catch things like
   # an unreachable homepage).
+  # Each run in its own directory: test-bot writes bottle files to the current
+  # directory and refuses to start when it finds another formula's there.
+  workdir="$(mktemp -d "/tmp/test-bot-${f}.XXXXXX")"
   rc=0
-  brew test-bot --only-formulae --skip-dependents "${TAP_USER}/plasma/${f}" \
-    2>&1 | tee "${log}" || rc=$?
+  (cd "${workdir}" && brew test-bot --only-formulae --skip-dependents \
+    "${TAP_USER}/plasma/${f}") 2>&1 | tee "${log}" || rc=$?
 
   # test-bot's exit status alone is not trustworthy: it can report
   # "Warning: 1 failed step ignored!" and still exit 0, which would look like a
