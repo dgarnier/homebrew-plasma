@@ -76,9 +76,7 @@ class Mdsplus < Formula
   # uses_from_macos "xz"  # liblzma somehow this isn't getting used
   # uses_from_macos "blas"
   uses_from_macos "libffi"
-  uses_from_macos "libiconv"
   uses_from_macos "libxml2"
-  uses_from_macos "zlib" # use macos Accelerate framework
 
   on_macos do
     depends_on "gnu-tar" => :build # non broken tar for cmake on macos
@@ -87,6 +85,7 @@ class Mdsplus < Formula
   on_linux do
     depends_on "gperf" => :build
     depends_on "openblas"
+    depends_on "zlib-ng-compat"
   end
 
   def install
