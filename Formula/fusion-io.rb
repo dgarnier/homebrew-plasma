@@ -66,10 +66,11 @@ class FusionIo < Formula
   end
 
   test do
+    site_packages = prefix/Language::Python.site_packages(python3)
     system python3, "-c", <<~PY
       import sys
       import os
-      sys.path.insert(0, "#{prefix/Language::Python.site_packages(python3)}")
+      sys.path.insert(0, "#{site_packages}")
       import fpy
       print("fpy imported OK")
       os._exit(0)

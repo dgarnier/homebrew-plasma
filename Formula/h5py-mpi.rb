@@ -56,12 +56,6 @@ class H5pyMpi < Formula
     sha256 "0cea48d173cc12fa28ecabc3b837ea3cf6f38c6d1136f85cbaaf598984861466"
   end
 
-  def pythons
-    deps.map(&:to_formula)
-        .select { |f| f.name.start_with?("python@") }
-        .map { |f| f.opt_libexec/"bin/python" }
-  end
-
   def install
     hdf5 = Formula["hdf5-mpi"]
     mpi = Formula["open-mpi"]
@@ -69,13 +63,16 @@ class H5pyMpi < Formula
     ENV["CC"] = mpi.opt_bin/"mpicc"
     ENV["HDF_DIR"] = hdf5.opt_prefix
 
+    pythons = deps.map(&:to_formula)
+                  .select { |f| f.name.start_with?("python@") }
+                  .map { |f| f.opt_libexec/"bin/python" }
     pythons.each do |python3|
       system python3, "-m", "pip", "install", *std_pip_args(build_isolation: true), "."
     end
   end
 
-  def post_install
-    HOMEBREW_PREFIX.glob("lib/python*.*/site-packages/h5py/**/*.pyc").map(&:unlink)
+  post_install_steps do
+    remove "lib/python*.*/site-packages/h5py/**/*.pyc", base: :homebrew_prefix
   end
 
   test do
@@ -86,7 +83,8 @@ class H5pyMpi < Formula
       test_packages.each do |r|
         venv.pip_install resource(r)
       end
-      ENV["PATH"] = "#{testpath/"venv"/"bin"}:#{ENV["PATH"]}"
+      venv_bin = testpath/"venv"/"bin"
+      ENV["PATH"] = "#{venv_bin}:#{ENV["PATH"]}"
       # system "pytest", "--pyargs", "h5py"
       system "mpirun", "-n", "2", "pytest", "--with-mpi", "--pyargs", "h5py"
     end

@@ -153,7 +153,7 @@ class Ascot5 < Formula
 
     # build a venv for ctypeslib2 and clang
     # so that it can run the right clang2py and link the right clang library
-    python = "python3.14"
+    python = python3
     bvenv = virtualenv_create(buildpath/".venv", python)
     # ENV.prepend_path "PATH", venv
     bvenv.pip_install resource("ctypeslib2")
@@ -182,7 +182,6 @@ class Ascot5 < Formula
 
     # bin.install Dir["bin/*"]
 
-    python3 = "python3.14"
     # missing lots of dependencies in
     # for shapely
     ENV["GEOS_CONFIG"] = "#{formula_opt_bin("geos")}/geos-config"
@@ -219,7 +218,7 @@ class Ascot5 < Formula
     # not sure how to test main ascot5 as need a test file..
     # system bin/"ascot5_main"
     # just check that you can import a5py, which is a lot of stuff
-    python = "python3.14"
+    python = python3
     virtualenv_create(testpath/"venv", python)
     ENV.prepend_path "PYTHONPATH", libexec/Language::Python.site_packages(python).to_s
     ENV.prepend_path "PATH", (testpath/"venv/bin").realpath.to_s

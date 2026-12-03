@@ -73,7 +73,8 @@ class Hdf5Udf < Formula
     assert_match "hdf5-udf", shell_output("#{bin}/hdf5-udf 2>&1", 1)
 
     # The I/O filter plugin must be installed where HDF5 can load it.
-    plugin = prefix/"hdf5/lib/plugin/libhdf5-udf-iofilter.#{OS.mac? ? "dylib" : "so"}"
+    plugin_ext = OS.mac? ? "dylib" : "so"
+    plugin = prefix/"hdf5/lib/plugin/libhdf5-udf-iofilter.#{plugin_ext}"
     assert_path_exists plugin
 
     # End-to-end: seed an HDF5 file, embed a Lua UDF into it, then read the
@@ -105,7 +106,11 @@ class Hdf5Udf < Formula
     # $HOME/Library/HDF5-UDF; point HOME at the sandbox and pre-create the
     # (non-recursively created) parent directory.
     ENV["HOME"] = testpath
-    keypath = OS.mac? ? testpath/"Library" : testpath/".config"
+    keypath = if OS.mac?
+      testpath/"Library"
+    else
+      testpath/".config"
+    end
     keypath.mkpath
 
     # The tool needs to locate its own filter plugin both when embedding the
