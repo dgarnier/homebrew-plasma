@@ -1,8 +1,8 @@
 class Mumps < Formula
   desc "MUltifrontal Massively Parallel sparse direct Solver"
   homepage "https://mumps-solver.org/"
-  url "https://web.cels.anl.gov/projects/petsc/download/externalpackages/MUMPS_5.9.1.tar.gz"
-  sha256 "659c9b57646b5a003ac618baa1faf9dd2044e46c732b3daaccbc7158003e1b46"
+  url "https://web.cels.anl.gov/projects/petsc/download/externalpackages/MUMPS_5.9.2.tar.gz"
+  sha256 "652d28a91c7ff886b4a5ea122df4e5d014bdb2eba0545e581be4d8fa50c0ff19"
   license "CECILL-C"
 
   livecheck do
