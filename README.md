@@ -62,21 +62,33 @@ constant: it is `/opt/homebrew` on Apple Silicon but `/usr/local` on Intel macOS
 
 ### Python bindings
 
-The build also produces a wheel, alongside the importable package:
+The build also produces a small "local" wheel in a wheelhouse next to the importable
+package:
 
 ```sh
-ls "$(brew --prefix mdsplus)/python"
-# MDSplus/  mdsplus-<version>-py3-none-any.whl
+ls "$(brew --prefix mdsplus)/python" "$(brew --prefix mdsplus)/python/wheelhouse"
+# MDSplus/  wheelhouse/
+# README.md  mdsplus-<version>-py2.py3-none-any.whl
 ```
+
+The wheel does not copy the package. It installs an `MDSplus.pth` redirect that points the
+environment at this install's `python/` directory, so the Python code always matches the
+installed C libraries, and upgrading the formula upgrades what the environment imports. It
+also registers MDSplus as a real distribution, so pip and uv pull in its dependencies
+(`numpy`) and other projects can depend on it.
 
 Note that sourcing `setup.sh` is **not** enough to `import MDSplus`. It sets the MDSplus
 environment (`MDSPLUS_DIR`, `PATH`, `MDS_PATH`, `IDL_PATH`, and a `PYTHONPATH` entry for
 `pydevices`), but not a `PYTHONPATH` entry for the package itself. Either install the
-wheel — which works in a virtualenv and is the tidier option:
+wheel from the wheelhouse, which works in a virtualenv or uv environment:
 
 ```sh
-pip install "$(brew --prefix mdsplus)"/python/mdsplus-*.whl
+pip install --find-links "$(brew --prefix mdsplus)/python/wheelhouse" MDSplus
+# or: uv pip install --find-links "$(brew --prefix mdsplus)/python/wheelhouse" MDSplus
 ```
+
+Don't pass `--no-index`: the dependencies still come from PyPI. To use it from another
+project's `pyproject.toml` with uv, see `python/wheelhouse/README.md` in the install.
 
 or add the directory to `PYTHONPATH` yourself:
 
