@@ -1,8 +1,8 @@
 class PetscM3dc1 < Formula
   desc "PETSc (real) with MUMPS and SuperLU_DIST, configured for M3D-C1"
   homepage "https://petsc.org/"
-  url "https://web.cels.anl.gov/projects/petsc/download/release-snapshots/petsc-3.25.3.tar.gz"
-  sha256 "95ce60df2c7f9c5044d6a544c41e996a512557f91df1a60bdb690b332904ebb5"
+  url "https://web.cels.anl.gov/projects/petsc/download/release-snapshots/petsc-3.26.2.tar.gz"
+  sha256 "991dfb273ffa2c31d0730c5066ef1a733ffb6bd8c865474ca8bf107caf1d34ca"
   license "BSD-2-Clause"
   # NOTE: We want `compatibility_version` here. PETSc's soname is major.minor
   # (libpetsc.3.25.dylib) and it declares each minor release ABI-incompatible,
