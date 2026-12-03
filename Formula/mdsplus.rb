@@ -125,15 +125,15 @@ class Mdsplus < Formula
     # this will allow the keg version to be found
     ENV["HDF5_DIR"] = formula_opt_prefix("hdf5") if build.with? "hdf5"
 
-    # use installed installed java
-    ENV["JAVA_HOME"] = Formula["openjdk"].libexec/"openjdk.jdk/Contents/Home" if OS.mac?
+    # build with the declared JDK, not whatever unversioned openjdk may be installed
+    ENV["JAVA_HOME"] = Language::Java.java_home("21")
 
     # Ensure mitdevices uses gtar (from gnu-tar) instead of "cmake -E tar"
     # which is sadly broken on macOS
     if OS.mac?
       inreplace "mitdevices/CMakeLists.txt",
                 "${CMAKE_COMMAND} -E tar -czf",
-                "/opt/homebrew/bin/gtar -czf"
+                "#{formula_opt_bin("gnu-tar")}/gtar -czf"
     end
 
     # add back python testing if enabled
