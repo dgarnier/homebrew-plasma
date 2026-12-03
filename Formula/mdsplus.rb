@@ -4,13 +4,12 @@ class Mdsplus < Formula
   desc "Data management system"
   homepage "https://mdsplus.org/"
   license "MIT"
-  revision 1
 
   stable do
-    url "https://github.com/MDSplus/mdsplus/archive/refs/tags/alpha_release-7-160-2.tar.gz"
+    url "https://github.com/MDSplus/mdsplus/archive/refs/tags/alpha_release-7-160-6.tar.gz"
     # required as build wont work with release tag
-    version "alpha_release-7-160-2"
-    sha256 "4d5490a57681e215cd6949d3bb81d63995a6a07efb7d2c8ca71b1e835dc69cee"
+    version "alpha_release-7-160-6"
+    sha256 "4ea8c5cca06fdb020dec2c18e05f7e369c73620d212c9997b04b085230ab757d"
     patch :DATA
 
     # Build a pip-installable "local" wheel into <prefix>/python/wheelhouse.
