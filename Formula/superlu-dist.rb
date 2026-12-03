@@ -3,8 +3,8 @@ class SuperluDist < Formula
   # The canonical NERSC project page (portal.nersc.gov/project/sparse/superlu)
   # is frequently unreachable, which fails `brew audit --online`.
   homepage "https://github.com/xiaoyeli/superlu_dist"
-  url "https://github.com/xiaoyeli/superlu_dist/archive/refs/tags/v9.2.1.tar.gz"
-  sha256 "c80a1c2edaaa451ee9a54e005e5f3f56dc55cabe2b0a8d7acf5a1447a648157a"
+  url "https://github.com/xiaoyeli/superlu_dist/archive/refs/tags/v9.3.2.tar.gz"
+  sha256 "6e9d641bce30a0087c2275e281e6e856f202b61c86a2e9a09f328d31c8e7ee36"
   license "BSD-3-Clause"
 
   livecheck do
