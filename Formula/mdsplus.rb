@@ -249,7 +249,7 @@ class Mdsplus < Formula
     # setup MDSplus environment
     ENV["MDSPLUS_DIR"]=opt_prefix
     # do normal mdsplus/setup.sh stuff
-    shell_output("source #{opt_prefix}/setup.sh && printenv").each_line do |line|
+    shell_output(". #{opt_prefix}/setup.sh && printenv").each_line do |line|
       key, value = line.chomp.split("=", 2)
       ENV[key] = value if key.present?
     end
