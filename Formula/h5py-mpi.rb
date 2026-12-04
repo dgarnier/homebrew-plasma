@@ -5,6 +5,7 @@ class H5pyMpi < Formula
   homepage "https://www.h5py.org/"
   url "https://github.com/h5py/h5py/releases/download/3.16.0/h5py-3.16.0.tar.gz"
   sha256 "a0dbaad796840ccaa67a4c144a0d0c8080073c34c76d5a6941d6818678ef2738"
+  revision 1
 
   bottle do
     root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/h5py-mpi-3.16.0"
@@ -16,15 +17,19 @@ class H5pyMpi < Formula
   end
 
   # alphabetical order
+  # Build against homebrew-core's packages without build isolation: an isolated
+  # build makes pip compile numpy from source, which on Linux also needs the
+  # PyPI patchelf package built from source. Core's cython, setuptools and
+  # mpi4py are 3.15-only, so h5py-mpi is built for python@3.15 alone.
   depends_on "cython" => :build
   depends_on "ninja" => :build
-  depends_on "python@3.12" => :build # receipe supports earlier python (>=3.10), but
-  depends_on "python@3.13" => :build # github actions fail with too long builds
-  depends_on "python@3.14" => [:build, :test] # only 3.14 has mpi4py build
-  depends_on "mpi4py" => :test # only on 3.14
-  depends_on "numpy" => :test # only on 3.13, 3.14
+  depends_on "python-packaging" => :build
+  depends_on "python-setuptools" => :build
   depends_on "hdf5-mpi"
+  depends_on "mpi4py" # h5py's MPI build imports mpi4py at runtime
+  depends_on "numpy"
   depends_on "open-mpi"
+  depends_on "python@3.15"
 
   # resources for testing
   resource "exceptiongroup" do
@@ -44,8 +49,8 @@ class H5pyMpi < Formula
     sha256 "81a9e26dd42fd28a23a2d169d86d7ac03b46e2f8b59ed4698fb4785f946d0176"
   end
   resource "pytest" do
-    url "https://files.pythonhosted.org/packages/3b/ab/b3226f0bd7cdcf710fbede2b3548584366da3b19b5021e74f5bde2a8fa3f/pytest-9.0.2-py3-none-any.whl"
-    sha256 "711ffd45bf766d5264d487b917733b453d917afd2b0ad65223959f59089f875b"
+    url "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl"
+    sha256 "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588"
   end
   resource "pytest-mpi" do
     url "https://files.pythonhosted.org/packages/a6/2b/0ed49de84e96ebf771c86a16d88b48c08d291627cfcdce30973f8538c99e/pytest_mpi-0.6-py2.py3-none-any.whl"
@@ -61,14 +66,11 @@ class H5pyMpi < Formula
     mpi = Formula["open-mpi"]
     ENV["HDF5_MPI"] = "ON"
     ENV["CC"] = mpi.opt_bin/"mpicc"
-    ENV["HDF_DIR"] = hdf5.opt_prefix
+    ENV["HDF5_DIR"] = hdf5.opt_prefix # h5py reads HDF5_DIR; HDF_DIR was ignored
 
-    pythons = deps.map(&:to_formula)
-                  .select { |f| f.name.start_with?("python@") }
-                  .map { |f| f.opt_libexec/"bin/python" }
-    pythons.each do |python3|
-      system python3, "-m", "pip", "install", *std_pip_args(build_isolation: true), "."
-    end
+    # Core's cython lives in its own libexec, not in python@3.15's site-packages.
+    ENV.prepend_path "PYTHONPATH", formula_opt_libexec("cython")/Language::Python.site_packages(python3)
+    system python3, "-m", "pip", "install", *std_pip_args, "."
   end
 
   post_install_steps do
@@ -76,17 +78,12 @@ class H5pyMpi < Formula
   end
 
   test do
-    # only test the latest python
     test_packages = %w[exceptiongroup iniconfig pluggy pygments pytest pytest-mpi typing-extensions]
-    ["python3.14"].each do |python| # mpi4py only installed for python3.14
-      venv = virtualenv_create(testpath/"venv", python)
-      test_packages.each do |r|
-        venv.pip_install resource(r)
-      end
-      venv_bin = testpath/"venv"/"bin"
-      ENV["PATH"] = "#{venv_bin}:#{ENV["PATH"]}"
-      # system "pytest", "--pyargs", "h5py"
-      system "mpirun", "-n", "2", "pytest", "--with-mpi", "--pyargs", "h5py"
+    venv = virtualenv_create(testpath/"venv", python3)
+    test_packages.each do |r|
+      venv.pip_install resource(r)
     end
+    ENV.prepend_path "PATH", testpath/"venv/bin"
+    system "mpirun", "-n", "2", "pytest", "--with-mpi", "--pyargs", "h5py"
   end
 end
