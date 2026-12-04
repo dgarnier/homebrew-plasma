@@ -9,6 +9,7 @@ class Fidasim < Formula
   version "3.0.0.dev20260125"
   sha256 "2897e5bb3765c37781a1db3f9010bee2523a3cdd3111075c30bdfc1c5a37ea26"
   license "MIT"
+  revision 1
 
   head "https://github.com/D3DEnergetic/FIDASIM.git", branch: "master"
 
@@ -25,7 +26,7 @@ class Fidasim < Formula
   end
 
   depends_on "make" => :build
-  depends_on "python@3.14" => :build # only to build the pure-python wheel
+  depends_on "python@3.15" => :build # only to build the pure-python wheel
   depends_on "gcc" # gfortran must match the one hdf5-mpi was built with (.mod files)
   depends_on "hdf5-mpi"
   depends_on "open-mpi"
@@ -137,9 +138,9 @@ class Fidasim < Formula
 
     # Build the wheel in a throwaway venv (no network: setuptools is a resource).
     # virtualenv_create makes the venv --without-pip, so pip must be run as a
-    # module via the venv python (which sees python@3.14's pip through
+    # module via the venv python (which sees python@3.15's pip through
     # --system-site-packages).
-    bvenv = virtualenv_create(buildpath/".bvenv", "python3.14")
+    bvenv = virtualenv_create(buildpath/".bvenv", "python3.15")
     bvenv.pip_install resource("setuptools")
     system buildpath/".bvenv/bin/python", "-m", "pip", "wheel",
            "--no-deps", "--no-build-isolation",
