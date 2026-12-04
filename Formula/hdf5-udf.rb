@@ -47,6 +47,10 @@ class Hdf5Udf < Formula
     # embeds, not whatever `python3` is first on PATH.
     inreplace "src/backend_python.cpp", '(char *) "python3",',
               "(char *) \"#{formula_opt_bin("python@3.15")}/python3.15\","
+    # The read filter locates the signed bytecode at the end of the chunk using
+    # the allocated buffer size. HDF5 2.x can hand the filter a buffer larger
+    # than the stored chunk, so count back from nbytes (the valid data) instead.
+    inreplace "src/io_filter.cpp", "*buf) + *buf_size - bytecode_size", "*buf) + nbytes - bytecode_size"
     # Enable the Python, Lua and C/C++ backends as recommended by upstream's
     # macOS INSTALL notes. The sandbox is left enabled (macOS uses its own
     # sandbox implementation, no extra dependency required).
