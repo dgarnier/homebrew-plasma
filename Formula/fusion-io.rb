@@ -8,6 +8,7 @@ class FusionIo < Formula
   version "1.0.0.dev20260508"
   sha256 "1d2e1a00836869e1ef662677d40669882676f5add0e99db94d40f3b69be67035"
   license "MIT"
+  revision 1
 
   livecheck do
     skip "no tagged upstream releases; pinned to a master commit"
@@ -27,14 +28,14 @@ class FusionIo < Formula
   depends_on "gcc"
   depends_on "hdf5-mpi"
   depends_on "open-mpi"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   on_linux do
     depends_on "openblas"
   end
 
   def python3
-    "python3.14"
+    "python3.15"
   end
 
   def install
