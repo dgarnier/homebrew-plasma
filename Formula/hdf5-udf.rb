@@ -7,6 +7,7 @@ class Hdf5Udf < Formula
   version "2.1.0.dev20230320"
   sha256 "9009613bef532fb409e9e0146808ad4587d9ef4a12e2703b6d34c6bb1677c101"
   license "MIT"
+  revision 1
 
   livecheck do
     skip "pinned to a default-branch commit ahead of the last tagged release"
@@ -25,6 +26,7 @@ class Hdf5Udf < Formula
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
+  depends_on "cffi" # the Python backend's UDFs import cffi
   depends_on "hdf5"
   depends_on "libsodium"
   # Core luajit (not keg-only) so its `luajit` binary is on PATH: the Lua
@@ -34,13 +36,17 @@ class Hdf5Udf < Formula
   # Must match the interpreter Homebrew's meson runs under: its bare
   # `dependency('python3')` resolves to meson's own Python via sysconfig, and
   # the build sandbox only permits headers from a declared dependency.
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   on_linux do
     depends_on "libseccomp"
   end
 
   def install
+    # Byte-compile Python UDFs with the interpreter whose libpython the backend
+    # embeds, not whatever `python3` is first on PATH.
+    inreplace "src/backend_python.cpp", '(char *) "python3",',
+              "(char *) \"#{formula_opt_bin("python@3.15")}/python3.15\","
     # Enable the Python, Lua and C/C++ backends as recommended by upstream's
     # macOS INSTALL notes. The sandbox is left enabled (macOS uses its own
     # sandbox implementation, no extra dependency required).
@@ -61,10 +67,6 @@ class Hdf5Udf < Formula
       To let HDF5 tools (h5dump, h5py, ...) read datasets that use an
       hdf5-udf function, add that directory to HDF5_PLUGIN_PATH:
         export HDF5_PLUGIN_PATH=#{opt_prefix}/hdf5/lib/plugin
-
-      To use the Python backend, install the cffi module in the Python
-      interpreter you use to run UDFs:
-        python3 -m pip install cffi
     EOS
   end
 
