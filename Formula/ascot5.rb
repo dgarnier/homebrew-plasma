@@ -23,6 +23,7 @@ class Ascot5 < Formula
   depends_on "make" => :build
   depends_on "ninja" => :build # because its required by cmake sometimes
   depends_on "pandoc" => :build
+  depends_on "python-setuptools" => :build # shapely, built without isolation
   depends_on "geos"
   depends_on "h5py-mpi" => :no_linkage
   depends_on "hdf5-mpi"
@@ -32,8 +33,8 @@ class Ascot5 < Formula
   depends_on "open-mpi"
   depends_on "pillow" => :no_linkage
   depends_on "python-matplotlib" => :no_linkage
-  depends_on "python-tk@3.14" => :no_linkage
-  depends_on "python@3.14" => :no_linkage
+  depends_on "python-tk@3.15" => :no_linkage
+  depends_on "python@3.15" => :no_linkage
   depends_on "scipy" => :no_linkage
   depends_on "spatialindex" => :no_linkage
   depends_on "symengine" => :no_linkage # sympy
@@ -173,6 +174,11 @@ class Ascot5 < Formula
                                                                                  "#{bin}/ascot5_main"
     inreplace ["a5py/testascot/physicstests.py"], "./../../build/bbnbi5", "#{bin}/bbnbi5"
 
+    # np.in1d was removed in numpy 2.5; every call here is on 1-D id arrays,
+    # where np.isin is identical.
+    inreplace %w[a5py/ascot5io/marker.py a5py/ascot5io/coreio/tools.py
+                 a5py/routines/bbnbi5.py a5py/routines/runmixin.py], "np.in1d(", "np.isin("
+
     # fix trace mode in components.py
     inreplace "a5py/gui/components.py", ".trace('w'", ".trace_add('write'"
 
@@ -192,7 +198,11 @@ class Ascot5 < Formula
     # install the python module and link the shared library
     ENV.prepend_path "PYTHONPATH", formula_opt_prefix("vtk-mpi")/Language::Python.site_packages(python3)
     venv = virtualenv_create(libexec, python3, system_site_packages: true)
-    venv.pip_install(resources.reject { |r| %w[clang ctypeslib2].include?(r.name) })
+    # Build shapely against core's numpy and cython: an isolated build makes
+    # pip compile numpy from source, which on Linux also needs the PyPI
+    # patchelf package built from source.
+    venv.pip_install resource("shapely"), build_isolation: false
+    venv.pip_install(resources.reject { |r| %w[clang ctypeslib2 shapely].include?(r.name) })
 
     venv.pip_install_and_link buildpath
 
@@ -201,7 +211,8 @@ class Ascot5 < Formula
 
     # now make docs (with correct python environment)
     virtualenv_create(buildpath/"venv_sphinx", python)
-    system buildpath/"venv_sphinx/bin/python3.14", "-m", "pip", "install", "sphinx==6.2.1",
+    # sphinx 6.x uses ast.Str (removed in Python 3.14) and loses attribute docs
+    system buildpath/"venv_sphinx/bin/python", "-m", "pip", "install", "sphinx>=8.2",
       "numpydoc", "nbsphinx", "nbformat", "breathe", "sphinxcontrib-bibtex",
       "sphinx-rtd-theme", "sphinx-gallery", "sphinx-design", "sphinxcontrib-mermaid"
 
