@@ -35,7 +35,7 @@ class VtkMpi < Formula
   depends_on "open-mpi"
   depends_on "proj"
   depends_on "pugixml"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
   depends_on "qtbase"
   depends_on "qtdeclarative"
   depends_on "sqlite"
@@ -118,7 +118,7 @@ class VtkMpi < Formula
       -DVTK_MODULE_USE_EXTERNAL_VTK_tiff:BOOL=ON
       -DVTK_MODULE_USE_EXTERNAL_VTK_utf8:BOOL=ON
       -DVTK_MODULE_USE_EXTERNAL_VTK_zlib:BOOL=ON
-      -DPython3_EXECUTABLE:FILEPATH=#{which(python)}
+      -DPython3_EXECUTABLE:FILEPATH=#{python}
       -DVTK_GROUP_ENABLE_Qt:STRING=YES
       -DVTK_QT_VERSION:STRING=6
     ]
