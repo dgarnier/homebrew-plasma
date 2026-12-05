@@ -40,6 +40,15 @@ jobs:
 
       - run: brew test-bot --only-setup
 
+      # mdsplus.org serves only its leaf certificate, which OpenSSL on Linux
+      # cannot verify, so brew audit --online fails on the homepage. Fetch
+      # and trust the intermediates it is missing.
+      - name: Trust mdsplus.org certificate chain
+        if: runner.os == 'Linux'
+        run: |
+          sudo sh "$(brew --repo "$GITHUB_REPOSITORY")/.github/scripts/trust-chain.sh" mdsplus.org
+          sudo sh "$(brew --repo "$GITHUB_REPOSITORY")/.github/scripts/trust-chain.sh" www.mdsplus.org
+
       - run: brew test-bot --only-tap-syntax
       - run: brew test-bot --only-formulae
         if: github.event_name == 'pull_request'
