@@ -197,7 +197,7 @@ class M3dc1 < Formula
 
   test do
     # DEBUG (temporary)
-    Dir[prefix/"diag/*"].sort.each do |f|
+    Dir[prefix/"diag/*"].each do |f|
       next if f.end_with?("CMakeCache.txt")
 
       puts "=== #{f}", File.read(f)
@@ -205,7 +205,7 @@ class M3dc1 < Formula
     Dir[prefix/"diag/*CMakeCache.txt"].each do |f|
       puts "=== #{f}", File.readlines(f).grep(/PETSC|BLAS|LAPACK|HDF5_.*LIBRAR|CMAKE_.*FLAGS/i).join
     end
-    system "otool", "-L", bin/"m3dc1_2d_complex" if OS.mac?
+    puts (bin/"m3dc1_2d_complex").dynamically_linked_libraries if OS.mac?
     # Single-rank runs: the base meshes are one serial part (part0.smb), and
     # for 2D (nplanes=1) #ranks must equal #mesh parts. Launching -np N>1
     # against a single part deadlocks in PUMI's pcu_group_open collective
