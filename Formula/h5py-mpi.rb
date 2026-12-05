@@ -8,12 +8,10 @@ class H5pyMpi < Formula
   revision 1
 
   bottle do
-    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/h5py-mpi-3.16.0"
-    rebuild 3
-    sha256 cellar: :any, arm64_tahoe:   "c26ed3caebd75a582941345e01a149432e4cb795891b9c094c7e391766a70943"
-    sha256 cellar: :any, arm64_sequoia: "793e9176b8465f2dd02bbd89be6d246acb1c45d7f9ac4100ecbd3002fb380a1e"
-    sha256 cellar: :any, arm64_sonoma:  "01d8759b54f142f7d26f2e9c05a6fc615172d24a85bbea4fd35ffe5b33c77c2b"
-    sha256               x86_64_linux:  "c47b8284fd454f83095e162c24342d0f3a9b6ad89cf702f593e006b5e66bbed0"
+    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/h5py-mpi-3.16.0_1"
+    sha256 cellar: :any, arm64_golden_gate: "ef30a5110b0cee5ab8224c337f8e28640eae0e2dba4509107f06832a1b857953"
+    sha256 cellar: :any, arm64_sequoia:     "c636f828a9d0f21e1f416238f0e6f0ad14b8002a90c9d47dbf1b5b8e01a5c7a5"
+    sha256               x86_64_linux:      "0022302acb9248fa9e2e92a77a22a941d70275527c50fc27f91cc1f9b489bbe4"
   end
 
   # alphabetical order
