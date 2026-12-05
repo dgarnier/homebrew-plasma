@@ -14,10 +14,10 @@ class CgnsMpi < Formula
 
   bottle do
     root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/cgns-mpi-4.5.2"
-    sha256               arm64_tahoe:   "0b9c6e0a60518b477e668406e5a961875bbfc13c79005ab0464e00f0c0cc51ae"
-    sha256               arm64_sequoia: "5fb2c00e81939960ae319a0e9a5acc1b580536d97ae479e793b20f47b0115a0c"
-    sha256               arm64_sonoma:  "aad60a83052be7333ecd1a12cefb68bacc6062621d2dfadc53a788a26ff357d7"
-    sha256 cellar: :any, x86_64_linux:  "593157b4a28c8e756f3fa25c1a0e27c7f72b445bae2657e3d471158770e87f11"
+    rebuild 1
+    sha256               arm64_golden_gate: "6a869557b4ca83b152873028dda7983eab375d78841415c5561a7cd0be27ec5c"
+    sha256               arm64_sequoia:     "742460b58ae36ef02071ad667fd453ba5ba140960e77de629bf9fc6cefa97aa5"
+    sha256 cellar: :any, x86_64_linux:      "494297bd2fc9aa8672f152f0efd1abcadeecb1d7b2aef0251928dfa5e91b6f89"
   end
 
   depends_on "cmake" => :build
