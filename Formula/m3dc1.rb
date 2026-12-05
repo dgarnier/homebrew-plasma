@@ -86,17 +86,11 @@ class M3dc1 < Formula
       -DCMAKE_Fortran_COMPILER=mpif90
       -DCMAKE_PREFIX_PATH=#{prefix_path.join(";")}
     ]
-    args << "-DBLA_VENDOR=OpenBLAS" if OS.linux?
-    # The executables are installed straight from the build tree, so they keep
-    # CMake's build RPATH: the lib directories of the dependencies linked by
-    # path or -L (petsc, pumi, hdf5, ...), all opt paths; m3dc1_scorec itself
-    # is a static archive, so no build directory appears in it. On Linux the
-    # gfortran runtime is linked implicitly by the compiler driver, which CMake
-    # leaves out of the RPATH, and the loader cannot find it otherwise. macOS
-    # records absolute install names and needs nothing extra.
-    if OS.linux?
-      args << "-DCMAKE_BUILD_RPATH=#{formula_opt_lib("gcc")}/gcc/current"
-    end
+    # Pin the BLAS/LAPACK vendor. Left to search, FindBLAS on the macos-15
+    # runner linked keg-only openblas (an indirect dependency) instead of
+    # Accelerate.
+    bla_vendor = OS.mac? ? "Apple" : "OpenBLAS"
+    args << "-DBLA_VENDOR=#{bla_vendor}"
 
     petsc_real = Formula["dgarnier/plasma/petsc-m3dc1"]
     petsc_cplx = Formula["dgarnier/plasma/petsc-complex-m3dc1"]
@@ -118,8 +112,20 @@ class M3dc1 < Formula
       # of its scalar type. The PETSC_VERSION define is derived from it as
       # major*10+minor (56 for 3.26); every guard in the source is a lower
       # bound (>= 36/39), so that is fine.
-      system "cmake", "-S", ".", "-B", build, *args, *variant_args,
-             "-DPETSC_DIR=#{petsc.opt_prefix}", *std_cmake_args
+      variant_args += ["-DPETSC_DIR=#{petsc.opt_prefix}"]
+      # The executables are installed straight from the build tree, so they
+      # keep CMake's build RPATH: the lib directories of the dependencies it
+      # links by full path (pumi, hdf5, ...), all opt paths; m3dc1_scorec is
+      # a static archive, so no build directory appears in it. On Linux two
+      # more are needed, or the loader cannot find them: PETSc, which
+      # PETSc.pc links as -L/-lpetsc (recording only its bare SONAME), and the
+      # gfortran runtime, which the compiler driver links implicitly. macOS
+      # records absolute install names and needs nothing extra.
+      if OS.linux?
+        build_rpath = [petsc.opt_lib, "#{formula_opt_lib("gcc")}/gcc/current"]
+        variant_args << "-DCMAKE_BUILD_RPATH=#{build_rpath.join(";")}"
+      end
+      system "cmake", "-S", ".", "-B", build, *args, *variant_args, *std_cmake_args
       system "cmake", "--build", build
       bin.install "#{build}/unstructured/#{exe}"
     end
