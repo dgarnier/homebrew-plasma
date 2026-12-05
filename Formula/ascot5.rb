@@ -10,10 +10,10 @@ class Ascot5 < Formula
   head "https://github.com/ascot4fusion/ascot5.git", branch: "main"
 
   bottle do
-    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/ascot5-5.6.3"
-    rebuild 1
-    sha256 cellar: :any, arm64_sequoia: "83015403a8c4b2519d8d5d9774ccb674b8e30f5f6fa2ec9d84f79bf792b63d7b"
-    sha256 cellar: :any, arm64_sonoma:  "b143b7a49b27a7a014ff50ca4e91c4f0760c465ea658c88ffe059b7fd194822b"
+    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/ascot5-5.6.4"
+    sha256 cellar: :any, arm64_golden_gate: "58ef0235a4dad1e3d65320a004e62762a4735e0523101c23db3d6bf62d696686"
+    sha256 cellar: :any, arm64_sequoia:     "ad2deca25f2248b27be8599a4e0189f051a93fa949905d18a6195f2650a92692"
+    sha256 cellar: :any, x86_64_linux:      "1bd52e534deb0843af755651fddc7165f5818608e88751f0c4f6977068476f94"
   end
 
   depends_on "cmake" => :build
