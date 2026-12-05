@@ -128,6 +128,12 @@ class M3dc1 < Formula
       system "cmake", "-S", ".", "-B", build, *args, *variant_args, *std_cmake_args
       system "cmake", "--build", build
       bin.install "#{build}/unstructured/#{exe}"
+      # DEBUG (temporary)
+      (prefix/"diag").mkpath
+      cp "#{build}/unstructured/CMakeFiles/#{exe}.dir/link.txt", prefix/"diag/#{exe}.link.txt"
+      cp "#{build}/m3dc1_scorec/CMakeFiles/m3dc1_scorec.dir/flags.make", prefix/"diag/#{exe}.scorec_flags.make"
+      cp "#{build}/CMakeCache.txt", prefix/"diag/#{exe}.CMakeCache.txt"
+      (prefix/"diag/#{exe}.env").write ENV.to_h.sort.map { |k, v| "#{k}=#{v}" }.join("\n")
     end
 
     # Helper programs, from the 2D real build. Upstream's install() rules also
@@ -190,6 +196,16 @@ class M3dc1 < Formula
   end
 
   test do
+    # DEBUG (temporary)
+    Dir[prefix/"diag/*"].sort.each do |f|
+      next if f.end_with?("CMakeCache.txt")
+
+      puts "=== #{f}", File.read(f)
+    end
+    Dir[prefix/"diag/*CMakeCache.txt"].each do |f|
+      puts "=== #{f}", File.readlines(f).grep(/PETSC|BLAS|LAPACK|HDF5_.*LIBRAR|CMAKE_.*FLAGS/i).join
+    end
+    system "otool", "-L", bin/"m3dc1_2d_complex" if OS.mac?
     # Single-rank runs: the base meshes are one serial part (part0.smb), and
     # for 2D (nplanes=1) #ranks must equal #mesh parts. Launching -np N>1
     # against a single part deadlocks in PUMI's pcu_group_open collective
