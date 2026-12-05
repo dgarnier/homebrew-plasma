@@ -7,11 +7,10 @@ class VtkMpi < Formula
   head "https://gitlab.kitware.com/vtk/vtk.git", branch: "master"
 
   bottle do
-    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/vtk-mpi-9.6.2"
-    sha256 cellar: :any, arm64_tahoe:   "8bd655973761ade945a8a5d30b685531957852d5aed8f85fda3ef0635e9aefe3"
-    sha256 cellar: :any, arm64_sequoia: "3f21eed190a8a2642fd6afc609f34faf7a4765260a5a87ea495ecd72b742c8b2"
-    sha256 cellar: :any, arm64_sonoma:  "c560757422eef0b6ab197bf50c7ea1956681ad1aede0cf7adec2f7855fca3df9"
-    sha256 cellar: :any, x86_64_linux:  "7dd3d167f8c945db014554f9ef2160dbc7cac1952e759917e9cbbf761ad9f515"
+    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/vtk-mpi-9.7.2"
+    sha256 cellar: :any, arm64_golden_gate: "a37a9d7dde6502ce18fd1824c1d5588b3efcb17b5125f4cd4c474afdaf9324b2"
+    sha256 cellar: :any, arm64_sequoia:     "b9013a7179a60fc085911f177cfa62de26f6610a136d31e6f7434b6857366789"
+    sha256 cellar: :any, x86_64_linux:      "a2e527db4c7ed75e1f9bfb5941f0bc5b5f8649dd65896a80a73b58bce394e344"
   end
 
   depends_on "cmake" => [:build, :test]
