@@ -14,10 +14,10 @@ class NetcdfMpi < Formula
 
   bottle do
     root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/netcdf-mpi-4.10.1"
-    sha256 cellar: :any, arm64_tahoe:   "c36721ff02804ad0e48dd784258981e941bf0878621ec30185891b5d48a9f8f6"
-    sha256 cellar: :any, arm64_sequoia: "2681422433bef077c489e52cae2a6250b592730c590c23cb7ebe682ca92ef6c4"
-    sha256 cellar: :any, arm64_sonoma:  "670e0fb399b909324961c707168062bf61b8fe0a13284ca41934d2242c6e29bd"
-    sha256 cellar: :any, x86_64_linux:  "4a478e5b5cf3a6067b3e683e3eb00e368e00d538286c471546b2d5d50ba01912"
+    rebuild 1
+    sha256 cellar: :any, arm64_golden_gate: "ee447c48d4b43205c578929684c7b4152ea38c3d649ab334c38feafa665b0d4c"
+    sha256 cellar: :any, arm64_sequoia:     "37228de58f355b247106f6fd07ec64f8ef323b8953e54d3c86cdf25469ca85ce"
+    sha256 cellar: :any, x86_64_linux:      "bf0065d69587af8537e750add02b2f9198a4abfbe7b5814ce7dfba9113c3e1b2"
   end
 
   depends_on "cmake" => :build
