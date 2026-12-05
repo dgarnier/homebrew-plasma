@@ -1,13 +1,18 @@
 name: brew pr-pull-manual
 
+# `pull_request`, not `pull_request_target`: GitHub blocks `pull_request_target`
+# on public repositories by default (December 2026), and publishing needs only
+# GITHUB_TOKEN. The workflow file comes from the PR merged into main, and runs
+# only when a label is added. Fork PRs get a read-only token, so they are skipped.
 on:
-  pull_request_target:
+  pull_request:
     types:
       - labeled
 
 jobs:
   pr-pull:
-    if: contains(github.event.pull_request.labels.*.name, 'pr-pull-manual')
+    if: contains(github.event.pull_request.labels.*.name, 'pr-pull-manual') &&
+      github.event.pull_request.head.repo.fork == false
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -24,11 +29,17 @@ jobs:
       - name: Set up git
         uses: Homebrew/actions/git-user-config@main
 
+      # Under `pull_request` the tap is checked out at the PR merge commit, which
+      # already contains the PR. pr-pull applies the PR on top of GITHUB_SHA or
+      # the tap HEAD, so start from main and hide GITHUB_SHA.
+      - name: Check out main
+        run: git checkout --force -B main origin/main
+
       - name: Pull bottles
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}
-        run: brew pr-pull --debug --workflows=manual.yml --tap="$GITHUB_REPOSITORY" "$PULL_REQUEST"
+        run: env -u GITHUB_SHA brew pr-pull --debug --workflows=manual.yml --tap="$GITHUB_REPOSITORY" "$PULL_REQUEST"
 
       - name: Push commits
         uses: Homebrew/actions/git-try-push@main
@@ -36,7 +47,6 @@ jobs:
           branch: main
 
       - name: Delete branch
-        if: github.event.pull_request.head.repo.fork == false
         env:
           BRANCH: ${{ github.event.pull_request.head.ref }}
         run: git push --delete origin "$BRANCH"
