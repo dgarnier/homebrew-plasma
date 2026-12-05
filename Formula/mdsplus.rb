@@ -29,10 +29,10 @@ class Mdsplus < Formula
   end
 
   bottle do
-    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/mdsplus-alpha_release-7-160-2_1"
-    sha256 cellar: :any, arm64_tahoe:   "4f8cdae4aca7abe09566193491e4b1b2690fec03c37b68002df998daae99e8c4"
-    sha256 cellar: :any, arm64_sequoia: "def74fb630e90aa80d498d94867c4dd74f151574f1c401a7be2cc422d275d29e"
-    sha256 cellar: :any, arm64_sonoma:  "3351741a999db21061052a8c9ee0666bcbc3895ff0ad2454f3a9976383f82cda"
+    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/mdsplus-alpha_release-7-160-6"
+    sha256 cellar: :any, arm64_golden_gate: "9add29625265b7a3539b1da61bf5cf439a6dfd21071f9cc10e86ddaa48927ae9"
+    sha256 cellar: :any, arm64_sequoia:     "5d5db5da11deaee7b8b3c939d5c589249d2f68547f7e357ddd356dd72b5fbd31"
+    sha256 cellar: :any, x86_64_linux:      "c9542d3197dbbc49f2f5488af226bcdf2529659d77543792ef05ee2d054a919e"
   end
 
   head do
