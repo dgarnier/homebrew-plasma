@@ -6,11 +6,10 @@ class NetcdfFortranMpi < Formula
   license "NetCDF"
 
   bottle do
-    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/netcdf-fortran-mpi-4.6.3"
-    sha256 cellar: :any, arm64_tahoe:   "4b762edf333ea1508f2c8349323e53dae0705faa4c52121d26fca3ba89c63317"
-    sha256 cellar: :any, arm64_sequoia: "6caa7ddb8e76a325742caf7ff46e06e00caeb21b1837239c676e9ceea95d6fa5"
-    sha256 cellar: :any, arm64_sonoma:  "d5ed61e98afd8f60d1492bb5de835eb1c7f90c1daea17fe5be0af46ec33cede0"
-    sha256 cellar: :any, x86_64_linux:  "b2f78f20f3e1cc6477f8f6c1b542a7e425cc30c097770b4fb58c195e40ae67f2"
+    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/netcdf-fortran-mpi-4.6.4"
+    sha256 cellar: :any, arm64_golden_gate: "4998e90dd84da97b177f3d649b9f5ee9c9bf1f33fff02608e2e96ec7e6365b1e"
+    sha256 cellar: :any, arm64_sequoia:     "f0bddacf34ec81a53e978c28ebfda2d2c2b55e750003a084d7b500d5e3b1b0be"
+    sha256 cellar: :any, x86_64_linux:      "4458757c45c54b4066e44bae917e3789767eb389cb9d4734849eee4ed6711788"
   end
 
   depends_on "cmake" => :build
