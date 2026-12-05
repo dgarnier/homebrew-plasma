@@ -6,10 +6,10 @@ class Mdsplus < Formula
   license "MIT"
 
   stable do
-    url "https://github.com/MDSplus/mdsplus/archive/refs/tags/alpha_release-7-160-6.tar.gz"
+    url "https://github.com/MDSplus/mdsplus/archive/refs/tags/alpha_release-7-160-7.tar.gz"
     # required as build wont work with release tag
-    version "alpha_release-7-160-6"
-    sha256 "4ea8c5cca06fdb020dec2c18e05f7e369c73620d212c9997b04b085230ab757d"
+    version "alpha_release-7-160-7"
+    sha256 "99c946ec7c9f96c3ec0238e60e055d00719156e7c208f37ed454b26cd6d803ea"
     patch :DATA
 
     # Build a pip-installable "local" wheel into <prefix>/python/wheelhouse.
@@ -136,14 +136,16 @@ class Mdsplus < Formula
     end
 
     # add back python testing if enabled
+    # (upstream pyproject.toml no longer packages MDSplus.tests)
     if build.with? "pytests"
-      inreplace "python/MDSplus/pyproject.toml", "[tool.setuptools.package-data]",
-        "[tool.setuptools.package-data]\n\t'MDSplus.tests'=['devices/*', 'images/*', 'trees/*', 'mdsip.hosts']\n"
+      inreplace "python/MDSplus/pyproject.toml" do |s|
+        s.gsub! "'MDSplus.wsgi',", "'MDSplus.wsgi',\n        'MDSplus.tests',"
+        s.gsub! "[tool.setuptools.package-data]",
+          "[tool.setuptools.package-data]\n\t'MDSplus.tests'=['devices/*', 'images/*', 'trees/*', 'mdsip.hosts']\n"
+      end
       args += %w[
         -DBUILD_TESTING=ON
       ]
-    else # its actually broken by default
-      inreplace "python/MDSplus/pyproject.toml", "'MDSplus.tests'", "# 'MDSplus.tests'"
     end
     if build.with? "ctest"
       args += %w[
