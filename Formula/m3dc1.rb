@@ -13,11 +13,10 @@ class M3dc1 < Formula
   end
 
   bottle do
-    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/m3dc1-1.16.dev20260708_1"
-    sha256 cellar: :any, arm64_tahoe:   "7256cbeb34fce4b249f872c1560c654322b145dea8f8c22f48914960f64f7064"
-    sha256 cellar: :any, arm64_sequoia: "e450accd0188b84f999d9a2e34a7a66d851b48f86e20b9eddc105b88cab474c4"
-    sha256 cellar: :any, arm64_sonoma:  "d64156764ed5ef32fd91ec0615e6493954765939e14333d5689cfd9435362aea"
-    sha256 cellar: :any, x86_64_linux:  "c692ef7b4c424472b338d31027e243a2e46d0d7efe28bcc87927858fc5b923c2"
+    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/m3dc1-1.16.dev20260708_2"
+    sha256 cellar: :any, arm64_golden_gate: "1350f7fa4e267a8756bc8e73071cc78278f5ade42a9c241920b14662378a6742"
+    sha256 cellar: :any, arm64_sequoia:     "51b94f7b7ccecb53d295c1cb6f9ec6b80d46073ca7da4ed07c574ef68c97e991"
+    sha256 cellar: :any, x86_64_linux:      "93bbf336d035d468162e63c9271ca73e9b441d978b4af7eb7a904c7c54e1c718"
   end
 
   # Build with the standard environment rather than superenv. This formula
