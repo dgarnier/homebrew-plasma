@@ -25,11 +25,10 @@ class PetscComplexM3dc1 < Formula
   end
 
   bottle do
-    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/petsc-complex-m3dc1-3.25.3"
-    sha256 arm64_tahoe:   "589491334b12043f748f06a298fab24897d8d75287dec1ea6796274bcfccaafd"
-    sha256 arm64_sequoia: "20bcde1a4d14d32ac674be09bb6f58c1ef932fa60639c1a4d588cdc790958f9d"
-    sha256 arm64_sonoma:  "76dd53736e4fd1b3813440347f4be1f899c3c3859562cddecf3b66e333c3f50f"
-    sha256 x86_64_linux:  "a03505db882b264085d10ef10c5e3fa0507adc614e4b0fe27811de0c09ecf7d0"
+    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/petsc-complex-m3dc1-3.26.2"
+    sha256 arm64_golden_gate: "1d6f9deb917829bdb28f79265536c4a57a99eebc1217666e16336d368bc5c9fc"
+    sha256 arm64_sequoia:     "721be017c40a4fa511774d5e0fdbbc27337ff1109e6596df1b0e48e03c2e88eb"
+    sha256 x86_64_linux:      "0cc35baf1e321bea19532df2101615e15d335ce3067e5a9b6e40799e7ff63a0b"
   end
 
   # Unlike homebrew-core's petsc/petsc-complex, this build includes the
