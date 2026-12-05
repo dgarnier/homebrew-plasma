@@ -74,6 +74,16 @@ class M3dc1 < Formula
               "static variable_list variables;",
               "static variable_list& variables = *new variable_list();"
 
+    # :std still adds every keg-only dependency to the environment -- both
+    # petsc kegs (real first) and openblas -- as -L in LDFLAGS, -I in
+    # CPPFLAGS and entries in CMAKE_PREFIX_PATH. CMake puts LDFLAGS ahead of
+    # the link line, so -lpetsc bound to the real PETSc in the complex build
+    # (every solve failed), and FindBLAS found openblas instead of Accelerate.
+    # Each dependency is given explicitly below, so drop them.
+    ENV.delete "LDFLAGS"
+    ENV.delete "CPPFLAGS"
+    ENV["CMAKE_PREFIX_PATH"] = HOMEBREW_PREFIX.to_s
+
     prefix_path = %w[
       dgarnier/plasma/pumi dgarnier/plasma/zoltan dgarnier/plasma/netcdf-mpi
       dgarnier/plasma/netcdf-fortran-mpi hdf5-mpi fftw gsl metis
@@ -86,9 +96,8 @@ class M3dc1 < Formula
       -DCMAKE_Fortran_COMPILER=mpif90
       -DCMAKE_PREFIX_PATH=#{prefix_path.join(";")}
     ]
-    # Pin the BLAS/LAPACK vendor. Left to search, FindBLAS on the macos-15
-    # runner linked keg-only openblas (an indirect dependency) instead of
-    # Accelerate.
+    # Pin the BLAS/LAPACK vendor rather than take whatever FindBLAS finds
+    # first.
     bla_vendor = OS.mac? ? "Apple" : "OpenBLAS"
     args << "-DBLA_VENDOR=#{bla_vendor}"
 
@@ -128,12 +137,6 @@ class M3dc1 < Formula
       system "cmake", "-S", ".", "-B", build, *args, *variant_args, *std_cmake_args
       system "cmake", "--build", build
       bin.install "#{build}/unstructured/#{exe}"
-      # DEBUG (temporary)
-      (prefix/"diag").mkpath
-      cp "#{build}/unstructured/CMakeFiles/#{exe}.dir/link.txt", prefix/"diag/#{exe}.link.txt"
-      cp "#{build}/m3dc1_scorec/CMakeFiles/m3dc1_scorec.dir/flags.make", prefix/"diag/#{exe}.scorec_flags.make"
-      cp "#{build}/CMakeCache.txt", prefix/"diag/#{exe}.CMakeCache.txt"
-      (prefix/"diag/#{exe}.env").write ENV.to_h.sort.map { |k, v| "#{k}=#{v}" }.join("\n")
     end
 
     # Helper programs, from the 2D real build. Upstream's install() rules also
@@ -196,16 +199,6 @@ class M3dc1 < Formula
   end
 
   test do
-    # DEBUG (temporary)
-    Dir[prefix/"diag/*"].each do |f|
-      next if f.end_with?("CMakeCache.txt")
-
-      puts "=== #{f}", File.read(f)
-    end
-    Dir[prefix/"diag/*CMakeCache.txt"].each do |f|
-      puts "=== #{f}", File.readlines(f).grep(/PETSC|BLAS|LAPACK|HDF5_.*LIBRAR|CMAKE_.*FLAGS/i).join
-    end
-    puts (bin/"m3dc1_2d_complex").dynamically_linked_libraries if OS.mac?
     # Single-rank runs: the base meshes are one serial part (part0.smb), and
     # for 2D (nplanes=1) #ranks must equal #mesh parts. Launching -np N>1
     # against a single part deadlocks in PUMI's pcu_group_open collective
