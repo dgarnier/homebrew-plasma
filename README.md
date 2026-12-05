@@ -108,11 +108,11 @@ code for fusion plasmas. One `m3dc1` formula builds all four solvers:
 | `m3dc1_3d` | 3D nonlinear | real |
 | `m3dc1_3d_st` | 3D stellarator | real |
 
-plus `a2cc` and M3D-C1's helper scripts. The real and complex builds link
-`petsc-m3dc1` and `petsc-complex-m3dc1` respectively; both are keg-only, so they
-coexist and all four solvers are usable at once. This mirrors upstream's own
-design, where the machine file switches PETSc on `COM` and `make all` builds
-every variant from one tree.
+plus `a2cc`, `mackenbach_profiles`, the mesh inspection tools `check_smb`,
+`show_meshcount` and `vtk_order`, and M3D-C1's helper scripts. The formula uses
+upstream's CMake build, one build directory per solver. The real and complex
+builds link `petsc-m3dc1` and `petsc-complex-m3dc1` respectively; both are
+keg-only, so they coexist and all four solvers are usable at once.
 
 Both PETSc builds include the parallel direct solvers homebrew-core's
 `petsc`/`petsc-complex` lack (MUMPS and SuperLU_DIST, with Scotch/PT-Scotch
@@ -134,9 +134,11 @@ Scotch/PT-Scotch (CeCILL-C, already in core) provides the parallel orderings.
 ### Limitations
 
 **No mesh generation or partitioning.** `m3dc1_meshgen` needs the commercial
-Simmetrix SimModSuite, and the `create_smb`/`split_smb` sources are not published
-upstream. The generic PUMI utilities cannot substitute -- they do not understand
-M3D-C1's analytic model files. Use the pre-partitioned sample meshes that ship
+Simmetrix SimModSuite. Upstream now publishes `create_smb` and `split_smb`, but
+the formula does not install them: `split_smb` partitions with Zoltan's ParMETIS
+method, which this tap's Zoltan lacks, and `create_smb` needs a seed mesh that
+is not distributed. The generic PUMI utilities cannot substitute -- they do not
+understand M3D-C1's analytic model files. Use the pre-partitioned sample meshes that ship
 in `$(brew --prefix m3dc1)/share/m3dc1/regtest`, or generate and split meshes on
 an HPC system with a full M3D-C1 install and copy the part files over.
 
