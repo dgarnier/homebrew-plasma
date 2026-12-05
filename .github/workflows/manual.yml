@@ -1,5 +1,8 @@
 name: Manual Brew Test Bot
 
+# Dispatch this from the pull request's own branch ("Use workflow from"), not
+# from main: `brew pr-pull --workflows=manual.yml` (the pr-pull-manual label)
+# looks for the run among the check suites of the PR's head commit.
 on:
   workflow_dispatch:
     inputs:
@@ -8,7 +11,11 @@ on:
         required: true
         type: string
       formula_name:
-        description: 'Specific formula name (e.g., my-app)'
+        description: >-
+          Formula name(s), space-separated (e.g. "zoltan pumi m3dc1"). Name a
+          formula's unchanged tap dependencies too when they lack a bottle for a
+          runner: they are built first in the same run, so their dependents can
+          be bottled there.
         required: true
         type: string
 
@@ -40,9 +47,12 @@ jobs:
 
       # This checks out the exact PR head branch instead of the main branch
       - name: Checkout Pull Request
+        env:
+          PR_NUMBER: ${{ github.event.inputs.pr_number }}
         run: |
-          git fetch origin pull/${{ github.event.inputs.pr_number }}/head:pr-${{ github.event.inputs.pr_number }}
-          git checkout pr-${{ github.event.inputs.pr_number }}
+          [[ "${PR_NUMBER}" =~ ^[0-9]+$ ]] || { echo "pr_number must be a number" >&2; exit 1; }
+          git fetch origin "pull/${PR_NUMBER}/head:pr-${PR_NUMBER}"
+          git checkout "pr-${PR_NUMBER}"
 
       - name: Run brew test-bot syntax cache
         run: brew test-bot --only-cleanup-before
@@ -53,10 +63,25 @@ jobs:
       - name: Run Syntax and Tap Audits
         run: brew test-bot --only-tap-syntax
 
-      # Compiles, audits, and builds the bottle strictly for your specified formula
-      - name: Run Test Bot for Specific Formula
+      # Builds, tests and bottles the named formulae in one test-bot run, ordered
+      # by dependency. Named arguments would start a separate run per formula:
+      # each then trips over the previous one's bottle files, and a dependency
+      # built earlier would not count as bottled, so test-bot skips bottling its
+      # dependents on runners where the dependency has no bottle yet.
+      # Dependents are skipped: they may need bottles this PR has not published.
+      - name: Run Test Bot for Specific Formulae
+        env:
+          FORMULA_NAMES: ${{ github.event.inputs.formula_name }}
         run: |
-          brew test-bot --only-formulae ${{ github.event.inputs.formula_name }}
+          read -r -a names <<< "${FORMULA_NAMES}"
+          testing=()
+          for name in "${names[@]}"; do
+            [[ "${name}" =~ ^[A-Za-z0-9@._+/-]+$ ]] || { echo "invalid formula name: ${name}" >&2; exit 1; }
+            [[ "${name}" == */* ]] || name="${GITHUB_REPOSITORY_OWNER}/plasma/${name}"
+            testing+=("${name}")
+          done
+          brew test-bot --only-formulae --skip-dependents \
+            --testing-formulae="$(IFS=,; echo "${testing[*]}")"
 
       - name: Upload Bottling Artifacts
         if: always()
