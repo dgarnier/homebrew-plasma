@@ -18,11 +18,10 @@ class Fidasim < Formula
   end
 
   bottle do
-    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/fidasim-3.0.0.dev20260125"
-    sha256 cellar: :any, arm64_tahoe:   "c0b851476208c4a5a5fe70930ec4ec87e78aec9edd15a0f17e7b78b794b8d9da"
-    sha256 cellar: :any, arm64_sequoia: "1296275f7faa574075ab876fe073b38aec96d7c576019b7dfc6efb19c3629ffc"
-    sha256 cellar: :any, arm64_sonoma:  "1cc8b97f6c117efbdd0f67e1cec8ca5d8f1f8b208f582becb4b2c16a0051372c"
-    sha256 cellar: :any, x86_64_linux:  "1b034ccdbf4efef4e498c23e540ef13b1a0ff935fbd069ea359d17723c2848f9"
+    root_url "https://github.com/dgarnier/homebrew-plasma/releases/download/fidasim-3.0.0.dev20260125_1"
+    sha256 cellar: :any, arm64_golden_gate: "c7fc597f3cada04f95f74385915793962c7e88e096ffe9e1f83ee18bcba93160"
+    sha256 cellar: :any, arm64_sequoia:     "c582a4d6e212d94fce70cc807da2c790a27c93715846982ec234d9202e54a425"
+    sha256 cellar: :any, x86_64_linux:      "2ba0610abe62b67f88ab7f85a620a39a2ed8642cb39d122b1d91533a53f9f036"
   end
 
   depends_on "make" => :build
